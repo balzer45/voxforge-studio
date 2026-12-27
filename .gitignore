@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+models/
+outputs/takes/
+outputs/game_cache/
+data/custom_voices.json
+VoxForge Studio.desktop

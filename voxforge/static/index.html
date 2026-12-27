@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxForge Studio — Local AI Voice Acting Suite</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">VF</div>
+      <div>
+        <h1>VoxForge Studio</h1>
+        <p class="subtitle">100% Free &bull; Local &bull; Original Character Voices</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="studio">🎙️ Voice Studio</button>
+      <button class="tab" data-tab="scene">🎬 Scene Dialogue</button>
+      <button class="tab" data-tab="forge">🧬 Voice Forge</button>
+      <button class="tab" data-tab="chat">💬 Character Chat</button>
+    </nav>
+
+    <div class="telemetry">
+      <span class="pill" id="statVoices">37 voices</span>
+      <span class="pill" id="statRam">RAM -- MB</span>
+      <button class="pill pill-btn hidden" id="btnUnloadHq" title="Free Qwen3-TTS RAM">Unload HQ</button>
+      <span class="pill pill-accent" id="statEngine">Kokoro + Qwen3 Ready</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- TAB 1: VOICE STUDIO -->
+    <section id="tab-studio" class="tab-panel active">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <input id="voiceSearch" type="search" placeholder="Search archetypes, tags, accents..." />
+          <div class="cat-pills" id="categoryPills">
+            <button class="cat-pill active" data-cat="all">All</button>
+            <button class="cat-pill" data-cat="video_games">Games</button>
+            <button class="cat-pill" data-cat="villains_mentors">Villains</button>
+            <button class="cat-pill" data-cat="animated_film">Animated</button>
+            <button class="cat-pill" data-cat="broadcast_gameshow">Broadcast</button>
+            <button class="cat-pill" data-cat="noir_doc_misc">Noir &amp; Sci-Fi</button>
+            <button class="cat-pill" data-cat="custom">Custom</button>
+          </div>
+        </div>
+        <div id="voiceList" class="voice-list"></div>
+      </aside>
+
+      <section class="stage">
+        <div class="card hero-card">
+          <div class="selected-meta">
+            <div>
+              <div class="meta-badges">
+                <span class="badge" id="selCategory">Video Games</span>
+                <span class="badge badge-dim" id="selAccent">American</span>
+                <span class="badge badge-dim" id="selPitch">Low Bass</span>
+                <span class="badge badge-dim" id="selTimbre">Gravelly</span>
+                <span class="badge badge-dim" id="selCadence">Deliberate</span>
+              </div>
+              <h2 id="selName">Velvet Cinema Narrator</h2>
+              <p id="selTagline" class="muted"></p>
+            </div>
+            <div class="hero-actions">
+              <button id="btnAudition" class="btn btn-ghost">▶ Audition</button>
+              <button id="btnDeleteCustom" class="btn btn-danger hidden">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-row">
+            <label for="scriptInput" class="label">Performance Script</label>
+            <div class="tag-hint">Click any tag to insert inline emotion or pause</div>
+          </div>
+          <div class="tag-bar" id="inlineTagBar"></div>
+          <textarea id="scriptInput" rows="4" placeholder="Type dialogue here... Try switching emotions mid-line like [menacing] Stand aside. [pause 0.5s] [angry] Now!"></textarea>
+
+          <div class="controls-grid">
+            <div class="ctrl-group">
+              <label class="label">Primary Emotion</label>
+              <select id="emotionSelect"></select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Acoustic Environment</label>
+              <select id="envSelect"></select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Engine Mode</label>
+              <select id="engineSelect">
+                <option value="studio_hq">Studio HQ (Qwen3-TTS 1.7B — Most Natural)</option>
+                <option value="realtime" selected>Realtime (Kokoro-ONNX — Fast Clean CPU)</option>
+                <option value="enhanced">Enhanced Mastering (Kokoro + Vocal Booth EQ)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Export Format</label>
+              <select id="formatSelect">
+                <option value="wav">WAV (24 kHz PCM-16)</option>
+                <option value="mp3">MP3 (High Quality VBR)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <div class="slider-top"><span>Emotion Intensity</span><strong id="valIntensity">78%</strong></div>
+              <input id="slIntensity" type="range" min="0" max="1" step="0.01" value="0.78" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Expressiveness</span><strong id="valExpr">70%</strong></div>
+              <input id="slExpr" type="range" min="0" max="1" step="0.01" value="0.70" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Stability</span><strong id="valStability">75%</strong></div>
+              <input id="slStability" type="range" min="0" max="1" step="0.01" value="0.75" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Speed Multiplier</span><strong id="valSpeed">Auto</strong></div>
+              <input id="slSpeed" type="range" min="0.65" max="1.45" step="0.01" value="1.00" />
+              <label class="tiny-check"><input type="checkbox" id="chkSpeedAuto" checked /> Use archetype cadence</label>
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Pitch Offset</span><strong id="valPitch">0.0 st</strong></div>
+              <input id="slPitch" type="range" min="-6" max="6" step="0.1" value="0" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Formant / Size</span><strong id="valFormant">0.0 st</strong></div>
+              <input id="slFormant" type="range" min="-4" max="4" step="0.1" value="0" />
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="btnGenerate" class="btn btn-primary">Generate Voice</button>
+            <button id="btnStream" class="btn btn-secondary">⚡ Stream Near-Realtime</button>
+            <button id="btnResetSliders" class="btn btn-ghost">Reset Controls</button>
+            <span id="genStatus" class="status-text"></span>
+          </div>
+          <div id="fallbackBanner" class="notice hidden"></div>
+        </div>
+
+        <div class="card player-card">
+          <div class="section-row">
+            <span class="label">Master Monitor</span>
+            <div class="metrics-wrap">
+              <span class="clean-badge hidden" id="qualityBadge">SNR -- dB</span>
+              <div class="metrics" id="playerMetrics">Ready to synthesize</div>
+            </div>
+          </div>
+          <canvas id="waveCanvas" width="900" height="86"></canvas>
+          <div class="audio-row">
+            <audio id="audioPlayer" controls></audio>
+            <a id="downloadLink" class="btn btn-ghost hidden" download>⬇ Download</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-row">
+            <span class="label">Recent Takes &amp; Verified Samples</span>
+            <span class="tag-hint">Last 40 generated clips</span>
+          </div>
+          <div id="historyList" class="history-list">
+            <p class="muted small">No takes generated yet in this session.</p>
+          </div>
+          <div id="samplesWrap" class="hidden" style="margin-top:14px;">
+            <div class="label" style="margin-bottom:8px;">Bundled Showcase Samples</div>
+            <div id="samplesList" class="samples-grid"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: MULTI-SPEAKER SCENE DIALOGUE -->
+    <section id="tab-scene" class="tab-panel">
+      <div class="forge-layout">
+        <div class="card">
+          <div class="section-row">
+            <div>
+              <h2>🎬 Scene Dialogue Builder</h2>
+              <p class="muted small">Direct multi-character game cutscenes, podcasts, or animated exchanges stitched seamlessly inside a shared bone-dry booth.</p>
+            </div>
+            <button id="btnAddSceneLine" class="btn btn-secondary">+ Add Line</button>
+          </div>
+
+          <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:14px;">
+            <div class="ctrl-group">
+              <label class="label">Engine Mode</label>
+              <select id="sceneEngineSelect">
+                <option value="realtime">Realtime (Kokoro-ONNX — Fast)</option>
+                <option value="studio_hq">Studio HQ (Qwen3-TTS 1.7B — Cinematic)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Unified Mastering Booth</label>
+              <select id="sceneEnvSelect"></select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Export Format</label>
+              <select id="sceneFormatSelect">
+                <option value="wav">WAV (24 kHz PCM-16)</option>
+                <option value="mp3">MP3 (High Quality VBR)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sceneLines" class="scene-lines"></div>
+
+          <div class="action-bar">
+            <button id="btnRenderScene" class="btn btn-primary">Render Full Scene</button>
+            <span id="sceneStatus" class="status-text"></span>
+          </div>
+          <div class="audio-row">
+            <audio id="scenePlayer" controls></audio>
+            <a id="sceneDownload" class="btn btn-ghost hidden" download>⬇ Download Scene</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOM VOICE FORGE -->
+    <section id="tab-forge" class="tab-panel">
+      <div class="forge-layout">
+        <div class="card">
+          <h2>🧬 Custom Voice Forge</h2>
+          <p class="muted">Blend up to three neural style vectors and sculpt pitch, vocal-tract size, grit, breathiness, EQ, and acoustics to invent unlimited original voices.</p>
+
+          <div class="controls-grid two-col">
+            <div class="ctrl-group">
+              <label class="label">Voice Name</label>
+              <input id="forgeName" type="text" placeholder="e.g., Harbor Lighthouse Keeper" />
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Tagline</label>
+              <input id="forgeTagline" type="text" placeholder="Warm salty baritone with weathered humor" />
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Gender Presentation</label>
+              <select id="forgeGender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="androgynous">Androgynous</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Accent / Language Pack</label>
+              <select id="forgeLang">
+                <option value="en-us">American English (en-us)</option>
+                <option value="en-gb">British English (en-gb)</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="subhead">Neural Vector Mix (Kokoro-54)</h3>
+          <div class="mix-grid">
+            <div class="mix-row">
+              <select id="mixV1"></select>
+              <input id="mixW1" type="range" min="0" max="1" step="0.05" value="0.6" />
+              <strong id="mixW1Val">60%</strong>
+            </div>
+            <div class="mix-row">
+              <select id="mixV2"></select>
+              <input id="mixW2" type="range" min="0" max="1" step="0.05" value="0.4" />
+              <strong id="mixW2Val">40%</strong>
+            </div>
+            <div class="mix-row">
+              <select id="mixV3"></select>
+              <input id="mixW3" type="range" min="0" max="1" step="0.05" value="0.0" />
+              <strong id="mixW3Val">0%</strong>
+            </div>
+          </div>
+
+          <h3 class="subhead">Acoustic Sculpting</h3>
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <div class="slider-top"><span>Pitch</span><strong id="fPitchV">0.0 st</strong></div>
+              <input id="fPitch" type="range" min="-7" max="7" step="0.1" value="0" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Formant (Size)</span><strong id="fFormantV">0.0 st</strong></div>
+              <input id="fFormant" type="range" min="-4.5" max="4.5" step="0.1" value="0" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Speed</span><strong id="fSpeedV">1.00×</strong></div>
+              <input id="fSpeed" type="range" min="0.72" max="1.35" step="0.01" value="1.00" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Warmth (160 Hz)</span><strong id="fWarmthV">0.0 dB</strong></div>
+              <input id="fWarmth" type="range" min="-6" max="6" step="0.2" value="0" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Presence (3 kHz)</span><strong id="fPresV">1.0 dB</strong></div>
+              <input id="fPres" type="range" min="-6" max="6" step="0.2" value="1" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Air (8.5 kHz)</span><strong id="fAirV">1.0 dB</strong></div>
+              <input id="fAir" type="range" min="-6" max="6" step="0.2" value="1" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Vocal Grit / Rasp</span><strong id="fGritV">0%</strong></div>
+              <input id="fGrit" type="range" min="0" max="1" step="0.02" value="0" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Breathiness</span><strong id="fBreathV">5%</strong></div>
+              <input id="fBreath" type="range" min="0" max="1" step="0.02" value="0.05" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>Compression</span><strong id="fCompV">35%</strong></div>
+              <input id="fComp" type="range" min="0" max="1" step="0.02" value="0.35" />
+            </div>
+          </div>
+
+          <div class="controls-grid two-col" style="margin-top:14px;">
+            <div class="ctrl-group">
+              <label class="label">Default Environment</label>
+              <select id="forgeEnv"></select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Sample Audition Line</label>
+              <input id="forgeSample" type="text" value="Welcome aboard! Keep a steady hand on the wheel and enjoy the horizon." />
+            </div>
+          </div>
+
+          <div class="ctrl-group" style="margin-top:12px;">
+            <label class="label">Studio HQ Prompt (for Chunk 2 Qwen3-TTS VoiceDesign)</label>
+            <input id="forgePrompt" type="text" placeholder="Optional rich casting description..." />
+          </div>
+
+          <div class="action-bar">
+            <button id="btnForgeAudition" class="btn btn-secondary">▶ Audition Mix</button>
+            <button id="btnForgeSave" class="btn btn-primary">Save to Library</button>
+            <span id="forgeStatus" class="status-text"></span>
+          </div>
+          <audio id="forgePlayer" controls class="full-audio"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHARACTER CHAT (CHUNK 3) -->
+    <section id="tab-chat" class="tab-panel">
+      <div class="chat-layout">
+        <div class="card">
+          <div class="section-row">
+            <div>
+              <h2>💬 Character Listen &amp; Respond</h2>
+              <p class="muted small">Type any prompt—your chosen voice reacts in-character with dynamic emotion tags and speaks back immediately.</p>
+            </div>
+            <span class="pill" id="ollamaBadge">Checking Ollama...</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-group">
+              <label class="label">Character Voice</label>
+              <select id="chatVoiceSelect"></select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Ollama Model</label>
+              <select id="chatModelSelect">
+                <option value="">Auto-detect local model</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="label">Speech Engine</label>
+              <select id="chatEngineSelect">
+                <option value="realtime">Realtime (Kokoro-ONNX)</option>
+                <option value="enhanced">Enhanced Mastering</option>
+              </select>
+            </div>
+            <div class="ctrl-group" style="align-self:end;">
+              <button id="btnChatClear" class="btn btn-ghost">Clear History</button>
+            </div>
+          </div>
+
+          <div id="ollamaHint" class="notice hidden"></div>
+          <div id="chatLog" class="chat-log"></div>
+
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="Say something to the character and press Enter..." />
+            <button id="btnChatSend" class="btn btn-primary">Send &amp; Speak</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VoxForge Studio
+GenericName=AI Voice Studio
+Comment=100% free local expressive AI voice generator (Kokoro-ONNX + Qwen3-TTS 1.7B)
+Exec="{{ROOT_DIR}}/start.sh" --open
+Icon={{ROOT_DIR}}/assets/voxforge-icon.png
+Terminal=true
+Categories=AudioVideo;Audio;Multimedia;
+StartupNotify=true

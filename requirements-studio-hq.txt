@@ -1,0 +1,6 @@
+# Chunk 2: Optional Studio HQ Engine (Qwen3-TTS-12Hz-1.7B-VoiceDesign)
+# Installed via ./scripts/install_studio_hq.sh using CPU PyTorch wheels
+qwen-tts
+torch
+transformers
+accelerate
